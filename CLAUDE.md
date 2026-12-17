@@ -30,6 +30,15 @@ Components: Publisher/Sequencer, Feed handler (merges lines A/B, detects gaps, b
 
 Out of scope: order entry and matching, strategies, kernel-bypass networking, real exchange connectivity.
 
+## Naming
+
+Names of files, directories, functions, classes, types, variables, constants and build targets must be descriptive and specific: a reader should know what the thing is or does from its name alone.
+
+- Say what it holds or does in domain terms: `detectSequenceGap`, not `check`; `PacketRecord`, not `Data`.
+- Avoid catch-all words such as `utils`, `helpers`, `common`, `manager`, `handler`, `process` or `info` unless qualified enough to be unambiguous (`FeedHandler` is a named component and is fine).
+- Avoid abbreviations, except established domain terms (`seq`, `ts`, `ITCH`, `UDP`) and conventional short loop indices.
+- Include units where they could be confused: `sendLagNanos`, `packetSizeCapBytes`.
+
 ## Sequencer invariants (from `lld.md`)
 
 - Single-threaded loop. Seqs are gapless from 1, and seq N always maps to the same message.
