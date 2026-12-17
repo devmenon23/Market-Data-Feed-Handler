@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-Design phase only: there is no source code, build system or tests yet. The `.gitignore` is the C++/CMake template, so the expected stack is C++ with CMake. That is not confirmed. Once a build exists, add its build, test and single-test commands here.
+Early implementation, C++20 and CMake (3.25 or later). The Sequencer is being built first, following `implementation-plans/sequencer-plan/` (`plan.md` and `tasks.md`). The other components have no code yet.
 
 The design lives in `service-metadata/` and is the source of truth:
 - `hld.md`: problem statement, ground rules, components, the design decisions still open, how to prove it works, and the milestones.
@@ -15,6 +15,25 @@ Read both before writing or changing a component.
 **Never edit `hld.md` or `lld.md` without explicit human approval first.** This includes small fixes and formatting. If an implementation needs to depart from the design, or a doc looks wrong or out of date, describe the proposed change and wait for approval before touching the file.
 
 Put specs and implementation plans in `implementation-plans/`, not in `service-metadata/`.
+
+## Build and test
+
+GoogleTest is downloaded on the first configure, so that step needs network access.
+
+```sh
+scripts/build_and_test.sh                  # configure, build and test with ASan/UBSan; CI runs this
+scripts/build_and_test.sh release          # the same, optimized and without sanitizers
+
+cmake --preset debug-sanitizers            # the same steps one at a time
+cmake --build --preset debug-sanitizers
+ctest --preset debug-sanitizers
+
+# One test file, then one test case
+cmake --build --preset debug-sanitizers --target big_endian_test && build/debug-sanitizers/big_endian_test
+ctest --preset debug-sanitizers -R BigEndianTest.ReadsUint16MostSignificantByteFirst
+```
+
+`CMakeLists.txt` globs its sources, so adding a file does not mean editing it. `src/**/*.cpp` forms one library, each `apps/*.cpp` and `tools/*.cpp` becomes an executable, and each `tests/**/*_test.cpp` becomes a test executable. Executables are named after their file, so file names must be unique across `apps/`, `tools/` and `tests/`. Include headers relative to `src/`, as in `#include "wire_format/big_endian.hpp"`.
 
 ## What the system is
 
