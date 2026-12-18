@@ -70,3 +70,6 @@ Testing/
 # Design docs and implementation plans (local only)
 service-metadata/
 implementation-plans/
+
+# C++ teaching workspace: lessons, references and progress notes (local only)
+learning/
